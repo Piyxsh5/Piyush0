@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScamShield - Open Source Security Scanner</title>
+<style>
+:root {
+    --bg: #0b1120;
+    --panel: #131e30;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #29364a;
+    --accent: #38bdf8;
+}
+body.light {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0369a1;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 6%;
+    border-bottom: 1px solid var(--border);
+}
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--accent);
+}
+main {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 20px;
+}
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.2;
+}
+.subtitle {
+    color: var(--muted);
+}
+.panel {
+    background: var(--panel);
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+textarea, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    margin-bottom: 15px;
+}
+textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+.primary {
+    background: #0284c7;
+    color: white;
+}
+.secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.score {
+    font-size: 48px;
+    font-weight: bold;
+    text-align: center;
+}
+.status {
+    text-align: center;
+    font-weight: bold;
+    font-size: 22px;
+}
+.track {
+    height: 12px;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+.bar {
+    height: 100%;
+    width: 0;
+    transition: width 0.5s;
+}
+.hidden {
+    display: none;
+}
+li {
+    margin-bottom: 8px;
+}
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 13px;
+}
+a {
+    color: var(--accent);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🛡 ScamShield</div>
+    <button class="secondary" id="themeButton">
+        Toggle theme
+    </button>
+</header>
+
+<main>
+    <section class="hero">
+        <h1>Stay Ahead of Online Scams</h1>
+        <p class="subtitle">
+            Free, privacy-friendly, open-source
+            phishing and scam risk analyzer.
+        </p>
+    </section>
+
+    <section class="panel">
+        <label for="scanType">Analysis type</label>
+
+        <select id="scanType">
+            <option value="auto">Automatic detection</option>
+            <option value="url">Website URL</option>
+            <option value="message">Message or email</option>
+        </select>
+
+        <label for="userInput">Content to analyze</label>
+
+        <textarea id="userInput"
+            maxlength="20000"
+            placeholder="Paste a suspicious URL, email or message here..."></textarea>
+
+        <div class="actions">
+            <button class="primary" id="scanButton">
+                Analyze Threat
+            </button>
+
+            <button class="secondary" id="sampleButton">
+                Try Example
+            </button>
+
+            <button class="secondary" id="clearButton">
+                Clear
+            </button>
+        </div>
+
+        <p class="subtitle" id="notice" role="status">
+            Your content is analyzed locally in your browser.
+        </p>
+    </section>
+
+    <section class="panel hidden" id="results"
+        aria-live="polite">
+
+        <h2>Security Analysis</h2>
+
+        <div class="score" id="score">0/100</div>
+        <div class="status" id="status"></div>
+
+        <div class="track">
+            <div class="bar" id="riskBar"></div>
+        </div>
+
+        <h3>Detected Indicators</h3>
+        <ul id="findings"></ul>
+
+        <h3>Safety Recommendations</h3>
+        <ul id="recommendations"></ul>
+
+        <p class="subtitle">
+            This score is a heuristic estimate, not a
+            probability or guarantee of safety.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>How ScamShield Works</h2>
+        <p>
+            ScamShield uses rule-based security analysis
+            to identify common phishing and scam indicators.
+            It checks suspicious domains, misleading links,
+            urgency, credential requests and financial traps.
+        </p>
+
+        <p>
+            No account, external API or server is required.
+            The tool does not visit or execute submitted links.
+        </p>
+    </section>
+</main>
+
+<footer>
+    ScamShield | Open Source Security Project
+    <br>
+    <a href="https://github.com/Piyxsh5/Piyush0"
+       target="_blank" rel="noopener noreferrer">
+        View Source Code on GitHub
+    </a>
+</footer>
+
+<script>
+"use strict";
+
+const rules = [
+    {
+        pattern: /\b(verify your account|account suspended|account blocked|account locked)\b/i,
+        points: 20,
+        reason: "Account verification or suspension pressure."
+    },
+    {
+        pattern: /\b(urgent|act now|immediately|last chance|within 24 hours)\b/i,
+        points: 15,
+        reason: "Urgency or time pressure detected."
+    },
+    {
+        pattern: /\b(otp|one.time password|password|cvv|bank details|upi pin)\b/i,
+        points: 25,
+        reason: "Sensitive financial or login information mentioned."
+    },
+    {
+        pattern: /\b(lottery|jackpot|claim your prize|free money|guaranteed returns)\b/i,
+        points: 25,
+        reason: "Potential fraudulent reward or investment claim."
+    },
+    {
+        pattern: /\b(processing fee|advance payment|registration fee|gift card)\b/i,
+        points: 20,
+        reason: "Potential advance-payment scam indicator."
+    },
+    {
+        pattern: /\b(click here|login now|update your details)\b/i,
+        points: 10,
+        reason: "Potentially suspicious call to action."
+    }
+];
+
+function analyzeURL(raw) {
+    let score = 0;
+    const findings = [];
+
+    function flag(points, reason) {
+        score += points;
+        findings.push(reason);
+    }
+
+    try {
+        const normalized =
+            /^[a-z][a-z0-9+.-]*:/i.test(raw)
+            ? raw
+            : "https://" + raw;
+
+        const url = new URL(normalized);
+        const host = url.hostname.toLowerCase();
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            flag(35, "Non-web or unusual URL protocol.");
+        }
+
+        if (url.protocol === "http:") {
+            flag(15, "Unencrypted HTTP connection.");
+        }
+
+        if (url.username || url.password) {
+            flag(30, "URL contains potentially misleading user information.");
+        }
+
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)
+            || host.startsWith("[")) {
+            flag(20, "IP address used instead of a domain name.");
+        }
+
+        if (host.includes("xn--")) {
+            flag(20, "Internationalized domain: check for lookalike characters.");
+        }
+
+        if (host.split(".").length > 4) {
+            flag(10, "Unusually complex domain structure.");
+        }
+
+        if (host.length > 55) {
+            flag(10, "Unusually long hostname.");
+        }
+
+        if ((host.match(/-/g) || []).length >= 3) {
+            flag(10, "Multiple hyphens in the domain.");
+        }
+
+        if (/\b(verify|secure-login|account-update|wallet-verify)\b/i.test(host)) {
+            flag(15, "Sensitive account-related wording in hostname.");
+        }
+
+        const shorteners = [
+            "bit.ly", "tinyurl.com", "t.co",
+            "is.gd", "cutt.ly", "rb.gy"
+        ];
+
+        if (shorteners.includes(host)) {
+            flag(15, "Shortened link hides its final destination.");
+        }
+
+        if (raw.length > 180) {
+            flag(10, "Unusually long URL.");
+        }
+
+    } catch {
+        findings.push("URL could not be parsed. Verify its format manually.");
+    }
+
+    return { score, findings };
+}
+
+function analyzeMessage(message) {
+    let score = 0;
+    const findings = [];
+
+    for (const rule of rules) {
+        if (rule.pattern.test(message)) {
+            score += rule.points;
+            findings.push(rule.reason);
+        }
+    }
+
+    const links = message.match(
+        /https?:\/\/[^\s<>"']+/gi
+    ) || [];
+
+    let highestLinkScore = 0;
+
+    for (const link of links.slice(0, 20)) {
+        const result = analyzeURL(
+            link.replace(/[.,;!?]+$/, "")
+        );
+
+        highestLinkScore = Math.max(
+            highestLinkScore,
+            result.score
+        );
+
+        findings.push(...result.findings);
+    }
+
+    score += highestLinkScore;
+
+    return { score, findings };
+}
+
+function analyze() {
+    const input = document
+        .getElementById("userInput").value.trim();
+
+    const type = document
+        .getElementById("scanType").value;
+
+    const notice = document.getElementById("notice");
+
+    if (!input) {
+        notice.textContent =
+            "Please enter a URL, message or email.";
+        return;
+    }
+
+    const looksLikeURL =
+        !/\s/.test(input) &&
+        (/^https?:\/\//i.test(input) ||
+        /^[\w.-]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(input));
+
+    const useURL =
+        type === "url" ||
+        (type === "auto" && looksLikeURL);
+
+    const result = useURL
+        ? analyzeURL(input)
+        : analyzeMessage(input);
+
+    const score = Math.min(100, result.score);
+
+    let status;
+    let color;
+
+    if (score >= 60) {
+        status = "HIGH RISK";
+        color = "#ef4444";
+    } else if (score >= 30) {
+        status = "MEDIUM RISK";
+        color = "#f59e0b";
+    } else {
+        status = "LOW DETECTED RISK";
+        color = "#22c55e";
+    }
+
+    document.getElementById("score").textContent =
+        score + "/100";
+
+    document.getElementById("score").style.color =
+        color;
+
+    document.getElementById("status").textContent =
+        status;
+
+    document.getElementById("status").style.color =
+        color;
+
+    const bar = document.getElementById("riskBar");
+
+    bar.style.width = score + "%";
+    bar.style.background = color;
+
+    renderList(
+        "findings",
+        result.findings.length
+            ? [...new Set(result.findings)]
+            : ["No configured threat indicators detected."]
+    );
+
+    const advice = [
+        "Verify the sender through an official channel.",
+        "Never share passwords, OTPs or UPI PINs.",
+        "Visit official websites directly instead of using unexpected links.",
+        "A low score does not prove that content is safe."
+    ];
+
+    if (score >= 60) {
+        advice.unshift(
+            "Avoid interacting with the content until independently verified."
+        );
+    }
+
+    renderList("recommendations", advice);
+
+    document.getElementById("results")
+        .classList.remove("hidden");
+
+    notice.textContent =
+        "Analysis complete. No content was sent to a server.";
+}
+
+function renderList(id, items) {
+    const list = document.getElementById(id);
+    list.replaceChildren();
+
+    for (const item of items) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+    }
+}
+
+document.getElementById("scanButton")
+    .addEventListener("click", analyze);
+
+document.getElementById("themeButton")
+    .addEventListener("click", () => {
+        document.body.classList.toggle("light");
+    });
+
+document.getElementById("sampleButton")
+    .addEventListener("click", () => {
+        document.getElementById("scanType").value =
+            "message";
+
+        document.getElementById("userInput").value =
+            "Urgent! Your account has been suspended. " +
+            "Verify your account immediately and " +
+            "provide your OTP to restore access. " +
+            "Visit https://secure-login.example.com";
+
+        analyze();
+    });
+
+document.getElementById("clearButton")
+    .addEventListener("click", () => {
+        document.getElementById("userInput").value = "";
+
+        document.getElementById("results")
+            .classList.add("hidden");
+
+        document.getElementById("notice").textContent =
+            "Your content is analyzed locally in your browser.";
+    });
+</script>
+
+</body>
+</html>
